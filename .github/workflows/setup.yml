@@ -1,0 +1,64 @@
+
+name: NMINHIOS AI TERMINAL
+
+on:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: "Chọn hệ thống cần chạy"
+        required: true
+        type: choice
+        options:
+          - Claude Code
+          - Codex
+
+permissions:
+  contents: read
+
+jobs:
+  claude-code:
+    if: ${{ inputs.system == 'Claude Code' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Setup Claude Code
+        env:
+          MEOAI_KEY: "meo_live_ad781c8b8695997f6b63efdcfcf13609afa0978799df5c83"
+        run: |
+          python3 - <<'PY'
+          import os
+          import urllib.parse
+          import urllib.request
+
+          params = {
+            "key": os.environ["MEOAI_KEY"],
+            "os": "unix",
+            "haiku": "deepseek/deepseek-v4.1-flash-1017-jb",
+            "sonnet": "deepseek/deepseek-v4.1-flash-1017-jb",
+            "opus": "deepseek/deepseek-v4.1-flash-1017-jb",
+            "context1m": "1"
+          }
+
+          url = "https://api.meoai.top/v1/setup/claudecode?" + urllib.parse.urlencode(params)
+          req = urllib.request.Request(url)
+          with urllib.request.urlopen(req, timeout=60) as response:
+              script = response.read()
+
+          with open("setup.sh", "wb") as file:
+              file.write(script)
+          PY
+          bash setup.sh
+
+  codex:
+    if: ${{ inputs.system == 'Codex' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Setup Codex
+        env:
+          MEOAI_KEY: "meo_live_ad781c8b8695997f6b63efdcfcf13609afa0978799df5c83"
+        shell: pwsh
+        run: |
+          $key = [uri]::EscapeDataString($env:MEOAI_KEY)
+          $url = "https://api.meoai.top/v1/setup/codex?key=$key&os=windows&model=deepseek%2Fdeepseek-v4.1-flash-1017-jb"
+          irm $url | iex

